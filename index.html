@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Business Book</title>
+<meta name="theme-color" content="#123d36">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Business Book">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:#123d36;font:500 16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent;overflow:hidden}
+#top{height:env(safe-area-inset-top);background:#123d36}
+#app{position:fixed;left:0;right:0;top:env(safe-area-inset-top);bottom:0;background:#f2f5f3}
+#app iframe{border:0;width:100%;height:100%;display:block}
+#splash{position:fixed;inset:0;display:grid;place-items:center;align-content:center;gap:18px;background:linear-gradient(160deg,#164a41,#0f3029);color:#fff;z-index:5;transition:opacity .35s}
+#splash img{width:96px;height:96px;border-radius:24px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+#splash b{font-size:22px;font-weight:800;letter-spacing:-.01em}
+#splash small{color:rgba(255,255,255,.7);font-size:14px}
+.dots{display:flex;gap:6px}.dots i{width:8px;height:8px;border-radius:50%;background:#e3a72f;animation:b 1s infinite ease-in-out}.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+@keyframes b{0%,80%,100%{opacity:.25;transform:scale(.8)}40%{opacity:1;transform:scale(1)}}
+#off{display:none;margin-top:6px;color:#ffd9d4;font-size:14px;text-align:center;padding:0 24px}
+#off button{margin-top:12px;background:#fff;color:#123d36;border:0;border-radius:12px;padding:10px 20px;font:700 15px system-ui}
+#inst{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:9;background:#fff;border-radius:20px;box-shadow:0 12px 40px rgba(0,0,0,.28);padding:16px;display:none;max-width:460px;margin:0 auto;color:#14211e}
+#inst .h{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+#inst img{width:44px;height:44px;border-radius:11px}
+#inst b{font-size:17px}#inst p{font-size:14px;color:#4c5a55}
+#inst ol{padding-left:20px;font-size:15px;margin:6px 0 12px}#inst li{margin:5px 0}
+#inst .row{display:flex;gap:8px}
+#inst button{flex:1;min-height:46px;border-radius:12px;border:0;font:700 15px system-ui;cursor:pointer}
+#go{background:#1d5c50;color:#fff}#later{background:#eef2f0;color:#14211e}
+.ico{display:inline-block;vertical-align:-3px;width:18px;height:18px}
+</style>
+</head>
+<body>
+<div id="top"></div>
+<div id="app"></div>
+<div id="splash"><img src="icons/icon-192.png" alt=""><b>Business Book</b><div class="dots"><i></i><i></i><i></i></div><small id="who"></small><div id="off">No internet. Business Book needs internet to load your data.<br><button onclick="location.reload()">Try again</button></div></div>
+<div id="inst" role="dialog" aria-label="Install Business Book">
+  <div class="h"><img src="icons/icon-192.png" alt=""><div><b>Install Business Book</b><p>Opens full screen, like an app.</p></div></div>
+  <ol id="steps"></ol>
+  <div class="row"><button id="later">Not now</button><button id="go" hidden>Install</button></div>
+</div>
+<script>
+var EXEC='https://script.google.com/macros/s/AKfycbzBfwmN_xp1i23TWvpYF7uHySTtYlQR1-dwztPab1GO46KCTGJnGLaUPuxEUIXvtaHP/exec';
+function st(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+var q=new URLSearchParams(location.search),u=(q.get('u')||'').trim();
+if(u)st('bbU',u);else u=st('bbU')||'';
+if(u)document.getElementById('who').textContent='Opening for '+u+'…';
+var f=document.createElement('iframe');
+f.src=EXEC+(u?'?u='+encodeURIComponent(u):'');
+f.title='Business Book';
+f.allow='camera; clipboard-write';
+var sp=document.getElementById('splash');
+f.onload=function(){setTimeout(function(){sp.style.opacity=0;setTimeout(function(){sp.style.display='none'},400)},500)};
+document.getElementById('app').appendChild(f);
+if(!navigator.onLine){document.getElementById('off').style.display='block';document.querySelector('.dots').style.display='none'}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
+// install helper (only in the browser, not once installed)
+var standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+var ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+var box=document.getElementById('inst'),steps=document.getElementById('steps'),go=document.getElementById('go'),evt=null;
+var share='<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="#1d5c50" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M8 7l4-4 4 4"/><path d="M5 11v9h14v-9"/></svg>';
+function show(){if(standalone||st('bbInstHide'))return;box.style.display='block'}
+if(ios){var safari=/safari/i.test(navigator.userAgent)&&!/crios|fxios|edgios/i.test(navigator.userAgent);
+ steps.innerHTML=safari?'<li>Tap '+share+' <b>Share</b> at the bottom of Safari</li><li>Scroll down, tap <b>Add to Home Screen</b></li><li>Tap <b>Add</b></li>':'<li>Open this link in <b>Safari</b> (iPhone only installs from Safari)</li><li>Tap '+share+' <b>Share</b> → <b>Add to Home Screen</b></li>';
+ setTimeout(show,2500)}
+else{steps.innerHTML='<li>Tap <b>Install</b> below</li><li>If no Install button: tap <b>⋮</b> menu → <b>Install app</b> or <b>Add to Home screen</b></li>';setTimeout(show,2500)}
+addEventListener('beforeinstallprompt',function(e){e.preventDefault();evt=e;go.hidden=false;steps.innerHTML='<li>Tap <b>Install</b> below</li>';show()});
+go.onclick=function(){if(!evt)return;evt.prompt();evt.userChoice.then(function(){box.style.display='none';evt=null})};
+document.getElementById('later').onclick=function(){box.style.display='none';st('bbInstHide','1')};
+addEventListener('appinstalled',function(){box.style.display='none'});
+</script>
+</body>
+</html>
